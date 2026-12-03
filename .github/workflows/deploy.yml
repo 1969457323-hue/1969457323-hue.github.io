@@ -7,7 +7,7 @@ on:
     paths: ['.github/workflows/deploy.yml']
 
 permissions:
-  contents: read
+  contents: write
   pages: write
   id-token: write
 
@@ -24,7 +24,7 @@ jobs:
     steps:
       - name: Download verified complete website
         run: |
-          asset_id=$(gh api "repos/${{ github.repository }}/releases" --jq '.[] | select(.draft == true and .tag_name == "portfolio-v1") | .assets[] | select(.name == "portfolio-site.zip") | .id')
+          asset_id=$(gh api "repos/${{ github.repository }}/releases" --jq '.[] | select(.draft == true and .name == "网站部署资源（非公开草稿，请勿发布）") | .assets[] | select(.name == "portfolio-site.zip") | .id')
           test -n "$asset_id"
           gh api -H 'Accept: application/octet-stream' "repos/${{ github.repository }}/releases/assets/$asset_id" > portfolio-site.zip
           echo '8eebcab63796435c3962ba583313f446f515759e70be49e96f47edb4a70e6d6c  portfolio-site.zip' | sha256sum --check
