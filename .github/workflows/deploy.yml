@@ -1,0 +1,43 @@
+name: Deploy complete portfolio
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/deploy.yml']
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: true
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Download verified complete website
+        run: |
+          gh release download portfolio-v1 --repo "${{ github.repository }}" --pattern portfolio-site.zip
+          echo '8eebcab63796435c3962ba583313f446f515759e70be49e96f47edb4a70e6d6c  portfolio-site.zip' | sha256sum --check
+          unzip -q portfolio-site.zip -d _site
+          test -s _site/index.html
+          test -s _site/css/style.css
+          test -s _site/js/game.js
+          test -s _site/js/portfolio-data.js
+        env:
+          GH_TOKEN: ${{ github.token }}
+      - uses: actions/configure-pages@v5
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: _site
+          retention-days: 1
+      - name: Publish GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v4
